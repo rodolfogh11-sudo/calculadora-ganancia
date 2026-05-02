@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora de Ganancia Real</title>
+    
+    <!-- Configuraciones para que parezca App en el celular -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#059669">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/338/338042.png">
+    
+    <!-- Enlace al Manifiesto de la PWA -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Cargamos Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargamos Lucide para los iconos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Animación suave al cambiar de pestaña */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans text-gray-800">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        
+        <!-- Header -->
+        <div class="bg-emerald-600 p-6 text-white text-center relative">
+            <div class="flex justify-center mb-2">
+                <div class="bg-white/20 p-3 rounded-full">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold">Calculadora de Ganancia Real</h1>
+            <p class="text-emerald-100 text-sm mt-1">Modo Seguro: Cálculo sobre Venta</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-gray-200">
+            <button id="btn-tab-percentage" class="flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50/50">
+                <i data-lucide="percent" class="w-4 h-4"></i>
+                Verificar mi Margen
+            </button>
+            <button id="btn-tab-final" class="flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50">
+                <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                Calcular Precio
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-6 space-y-6 min-h-[350px]">
+            
+            <!-- PESTAÑA 1: Verificar Margen -->
+            <div id="tab-percentage" class="space-y-4 fade-in block">
+                <div class="p-3 bg-blue-50 text-blue-800 text-xs rounded-lg flex gap-2 items-start">
+                    <i data-lucide="info" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+                    <p>Usa esto para saber cuánto le estás ganando realmente a un producto que ya vendes.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">Costo del Producto</label>
+                    <div class="relative">
+                        <i data-lucide="dollar-sign" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                        <input type="number" id="initialPriceA" placeholder="0.00" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-lg font-medium" />
+                    </div>
+                </div>
+
+                <div class="flex justify-center">
+                    <i data-lucide="arrow-right" class="text-gray-300 w-6 h-6 rotate-90 sm:rotate-0"></i>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">Precio al Público</label>
+                    <div class="relative">
+                        <i data-lucide="dollar-sign" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                        <input type="number" id="finalPriceA" placeholder="0.00" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-lg font-medium" />
+                    </div>
+                </div>
+
+                <!-- Resultado Modo 1 -->
+                <div id="result-container-a" class="hidden mt-6 p-4 rounded-xl border bg-emerald-50 border-emerald-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-600 text-sm font-medium">Margen Real de Ganancia</span>
+                        <div id="trend-icon-a"></div>
+                    </div>
+                    <div id="result-percent-a" class="text-4xl font-bold mb-1 text-emerald-700">0.00%</div>
+                    <div class="text-sm text-gray-500">
+                        Estás ganando <span id="result-diff-a" class="font-semibold text-gray-700">$0.00</span> por venta.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: Calcular Precio -->
+            <div id="tab-final" class="space-y-4 fade-in hidden">
+                <div class="p-3 bg-blue-50 text-blue-800 text-xs rounded-lg flex gap-2 items-start">
+                    <i data-lucide="info" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+                    <p>Calcula el precio correcto para asegurar tu porcentaje de ganancia libre.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">Costo del Producto</label>
+                    <div class="relative">
+                        <i data-lucide="dollar-sign" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                        <input type="number" id="initialPriceB" placeholder="Ej: 100" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-lg font-medium" />
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">Margen que quieres ganar (%)</label>
+                    <div class="relative">
+                        <i data-lucide="percent" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                        <input type="number" id="percentageB" placeholder="Ej: 30" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-lg font-medium" />
+                    </div>
+                </div>
+
+                <!-- Alerta Modo 2 (Imposible) -->
+                <div id="warning-container" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 fade-in">
+                    <div class="flex gap-3">
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-600 flex-shrink-0"></i>
+                        <div class="text-sm text-amber-900">
+                            <p class="font-bold mb-1">¡Matemáticamente imposible!</p>
+                            <p class="mb-2">No puedes tener un <strong id="warning-percent">100%</strong> de margen si el producto tiene costo. Eso significaría que la venta es pura ganancia.</p>
+                            <div class="bg-white/60 p-2 rounded text-amber-800 text-xs font-medium border border-amber-200">
+                                <p>💡 ¿Quieres duplicar tu dinero?</p>
+                                <p>Si el costo es $100 y quieres vender a $200, eso es un <strong>Margen del 50%</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resultado Modo 2 -->
+                <div id="result-container-b" class="hidden mt-6 p-4 rounded-xl border bg-emerald-50 border-emerald-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-emerald-800 text-sm font-medium">Precio de Venta Sugerido</span>
+                        <i data-lucide="dollar-sign" class="w-5 h-5 text-emerald-600"></i>
+                    </div>
+                    <div id="result-final-b" class="text-4xl font-bold mb-1 text-emerald-700">$0.00</div>
+                    <div class="text-sm text-emerald-600/80">
+                        Tu ganancia libre será: <span id="result-diff-b" class="font-semibold">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-end">
+            <button id="btn-reset" class="text-gray-500 hover:text-gray-700 text-sm font-medium flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-200/50 transition-colors">
+                <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+                Limpiar datos
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar Iconos
+        lucide.createIcons();
+
+        // Formateadores de moneda y porcentaje
+        const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(val);
+        const formatPercent = (val) => new Intl.NumberFormat('es-MX', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val / 100);
+
+        // Referencias a Pestañas y Botones
+        const btnTabPercentage = document.getElementById('btn-tab-percentage');
+        const btnTabFinal = document.getElementById('btn-tab-final');
+        const tabPercentage = document.getElementById('tab-percentage');
+        const tabFinal = document.getElementById('tab-final');
+        
+        // Elementos Modo 1
+        const inputInitialA = document.getElementById('initialPriceA');
+        const inputFinalA = document.getElementById('finalPriceA');
+        const resultContainerA = document.getElementById('result-container-a');
+        const resultPercentA = document.getElementById('result-percent-a');
+        const resultDiffA = document.getElementById('result-diff-a');
+        const trendIconA = document.getElementById('trend-icon-a');
+
+        // Elementos Modo 2
+        const inputInitialB = document.getElementById('initialPriceB');
+        const inputPercentB = document.getElementById('percentageB');
+        const resultContainerB = document.getElementById('result-container-b');
+        const warningContainer = document.getElementById('warning-container');
+        const resultFinalB = document.getElementById('result-final-b');
+        const resultDiffB = document.getElementById('result-diff-b');
+        const warningPercent = document.getElementById('warning-percent');
+
+        // --- LÓGICA DE PESTAÑAS ---
+        function switchTab(tab) {
+            if (tab === 'percentage') {
+                tabPercentage.classList.remove('hidden');
+                tabFinal.classList.add('hidden');
+                
+                btnTabPercentage.className = 'flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50/50';
+                btnTabFinal.className = 'flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50';
+            } else {
+                tabFinal.classList.remove('hidden');
+                tabPercentage.classList.add('hidden');
+                
+                btnTabFinal.className = 'flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50/50';
+                btnTabPercentage.className = 'flex-1 py-4 text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50';
+            }
+        }
+
+        btnTabPercentage.addEventListener('click', () => switchTab('percentage'));
+        btnTabFinal.addEventListener('click', () => switchTab('final'));
+
+        // --- LÓGICA MODO 1: VERIFICAR MARGEN ---
+        function calculateMode1() {
+            const i = parseFloat(inputInitialA.value);
+            const f = parseFloat(inputFinalA.value);
+
+            if (!isNaN(i) && !isNaN(f) && i > 0 && f > 0) {
+                const diff = f - i;
+                const percent = (diff / f) * 100;
+                
+                resultPercentA.textContent = formatPercent(percent);
+                resultDiffA.textContent = formatCurrency(diff);
+                
+                // Estilos dependiendo de si hay ganancia o pérdida
+                if (percent >= 0) {
+                    resultContainerA.className = "mt-6 p-4 rounded-xl border bg-emerald-50 border-emerald-100";
+                    resultPercentA.className = "text-4xl font-bold mb-1 text-emerald-700";
+                    trendIconA.innerHTML = '<i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>';
+                } else {
+                    resultContainerA.className = "mt-6 p-4 rounded-xl border bg-red-50 border-red-100";
+                    resultPercentA.className = "text-4xl font-bold mb-1 text-red-700";
+                    trendIconA.innerHTML = '<i data-lucide="trending-down" class="w-5 h-5 text-red-600"></i>';
+                }
+                
+                lucide.createIcons(); // Recargar el nuevo icono
+                resultContainerA.classList.remove('hidden');
+            } else {
+                resultContainerA.classList.add('hidden');
+            }
+        }
+
+        inputInitialA.addEventListener('input', calculateMode1);
+        inputFinalA.addEventListener('input', calculateMode1);
+
+        // --- LÓGICA MODO 2: CALCULAR PRECIO FINAL ---
+        function calculateMode2() {
+            const i = parseFloat(inputInitialB.value);
+            const p = parseFloat(inputPercentB.value);
+
+            if (!isNaN(i) && !isNaN(p)) {
+                if (p >= 100) {
+                    // Mostrar error
+                    warningPercent.textContent = `Margen del ${p}%`;
+                    warningContainer.classList.remove('hidden');
+                    resultContainerB.classList.add('hidden');
+                    inputPercentB.classList.add('border-amber-300', 'ring-2', 'ring-amber-200');
+                } else {
+                    // Calcular correcto
+                    warningContainer.classList.add('hidden');
+                    inputPercentB.classList.remove('border-amber-300', 'ring-2', 'ring-amber-200');
+                    inputPercentB.classList.add('border-gray-200', 'focus:ring-2', 'focus:ring-emerald-500');
+
+                    const final = i / (1 - (p / 100));
+                    const diff = final - i;
+
+                    resultFinalB.textContent = formatCurrency(final);
+                    resultDiffB.textContent = formatCurrency(diff);
+                    resultContainerB.classList.remove('hidden');
+                }
+            } else {
+                resultContainerB.classList.add('hidden');
+                warningContainer.classList.add('hidden');
+                inputPercentB.classList.remove('border-amber-300', 'ring-2', 'ring-amber-200');
+            }
+        }
+
+        inputInitialB.addEventListener('input', calculateMode2);
+        inputPercentB.addEventListener('input', calculateMode2);
+
+        // --- LÓGICA LIMPIAR DATOS ---
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            inputInitialA.value = '';
+            inputFinalA.value = '';
+            inputInitialB.value = '';
+            inputPercentB.value = '';
+            
+            resultContainerA.classList.add('hidden');
+            resultContainerB.classList.add('hidden');
+            warningContainer.classList.add('hidden');
+            inputPercentB.classList.remove('border-amber-300', 'ring-2', 'ring-amber-200');
+        });
+
+        // Iniciar en la pestaña final por defecto (igual que en React)
+        switchTab('final');
+
+        // --- REGISTRO DEL SERVICE WORKER (PWA) ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registrado con éxito:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Fallo al registrar el ServiceWorker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
